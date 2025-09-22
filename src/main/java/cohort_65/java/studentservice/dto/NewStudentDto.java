@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public class NewStudentDto {
-    Integer id;
-    String name;
-
+    private Integer id;
+    private String FirstName;
+    private String LastName;
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StudentDto {
-    Integer id;
-    String name;
+    private Integer id;
+    private String firstName;
+    private String lastName;
 }
