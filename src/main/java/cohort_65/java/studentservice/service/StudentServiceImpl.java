@@ -2,6 +2,7 @@ package cohort_65.java.studentservice.service;
 
 import cohort_65.java.studentservice.dao.StudentRepository;
 import cohort_65.java.studentservice.dto.NewStudentDto;
+import cohort_65.java.studentservice.dto.ScoreDto;
 import cohort_65.java.studentservice.dto.StudentDto;
 import cohort_65.java.studentservice.dto.UpdateStudentDto;
 import cohort_65.java.studentservice.dto.exception.StudentNotFoundException;
@@ -9,19 +10,20 @@ import cohort_65.java.studentservice.model.Student;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Set;
+
 @Service
-public class StudentServiceImpl implements StudentService{
+public class StudentServiceImpl implements StudentService {
     @Autowired
     StudentRepository studentRepository;
 
     @Override
     public boolean addStudent(NewStudentDto newStudent) {
-        if(studentRepository.findById(newStudent.getId()).isPresent()){
+        if (studentRepository.findById(newStudent.getId()).isPresent()) {
             return false;
         }
-        Student student = new Student(newStudent.getId(),
-                newStudent.getFirstName(),
-                newStudent.getLastName());
+        Student student = new Student(newStudent.getId(), newStudent.getFirstName(), newStudent.getLastName());
         studentRepository.save(student);
         return true;
     }
@@ -29,34 +31,57 @@ public class StudentServiceImpl implements StudentService{
     @Override
     public StudentDto findStudent(int id) {
         Student student = studentRepository.findById(id).orElseThrow(StudentNotFoundException::new);
-        return new StudentDto(student.getId(),
-                student.getFirstName(),
-                student.getLastName());
+        return new StudentDto(student.getId(), student.getFirstName(), student.getLastName());
     }
 
     @Override
     public StudentDto removeStudent(int id) {
         Student student = studentRepository.findById(id).orElseThrow(StudentNotFoundException::new);
         studentRepository.deleteById(id);
-        return new StudentDto(student.getId(),
-                student.getFirstName(),
-                student.getLastName());
+        return new StudentDto(student.getId(), student.getFirstName(), student.getLastName());
     }
 
     @Override
-    public StudentDto updateStudent(UpdateStudentDto updateStudentDto, int id) {
-        Student student = studentRepository.findById(id)
-                .orElseThrow(StudentNotFoundException::new);
-        if (updateStudentDto.getFirstName() != null) {
-            student.setFirstName(updateStudentDto.getFirstName());
+    public StudentDto updateStudent(UpdateStudentDto updateStudent, int id) {
+        Student student = studentRepository.findById(id).orElseThrow(StudentNotFoundException::new);
+        if (updateStudent.getFirstName() != null) {
+            student.setFirstName(updateStudent.getFirstName());
         }
-        if (updateStudentDto.getLastName() != null) {
-            student.setLastName(updateStudentDto.getLastName());
+        if (updateStudent.getLastName() != null) {
+            student.setLastName(updateStudent.getLastName());
         }
         studentRepository.save(student);
-        return new StudentDto(
-                student.getId(),
-                student.getFirstName(),
-                student.getLastName());
+        return new StudentDto(student.getId(), student.getFirstName(), student.getLastName());
+    }
+
+    @Override
+    public Boolean addScore(int id, ScoreDto scoreDto) {
+        Student student = studentRepository.findById(id).orElseThrow(StudentNotFoundException::new);
+        boolean res = student.addScore(scoreDto.getExamName(), scoreDto.getScore());
+        studentRepository.save(student);
+        return res;
+    }
+
+    @Override
+    public List<StudentDto> findStudentsByName(String name) {
+        return studentRepository.findByFirstNameIgnoreCase(name).stream()
+                .map(student -> new StudentDto(student.getId(),
+                        student.getFirstName(), student.getLastName()))
+                .toList();
+    }
+
+    @Override
+    public Integer getStudentsNamesQuantity(Set<String> names) {
+        return Math.toIntExact(studentRepository
+                .findByFirstNameIgnoreCaseIn(names).stream().count());
+    }
+
+    @Override
+    public List<StudentDto> getStudentsByExamMinScore(String exam, Integer minScore) {
+        return studentRepository.findByExamScoreGreaterThanEqual(exam, minScore)
+                .stream()
+                .map(student -> new StudentDto(student.getId(),
+                        student.getFirstName(), student.getLastName()))
+                .toList();
     }
 }

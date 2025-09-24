@@ -5,10 +5,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class StudentDto {
-    private Integer id;
-    private String firstName;
-    private String lastName;
+    Integer id;
+    String firstName;
+    String lastName;
 }
